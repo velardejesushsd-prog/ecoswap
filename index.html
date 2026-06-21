@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoSwap – Intercambiá, alquilá, reutilizá</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1D9E75;
+    --green-dark: #0F6E56;
+    --green-light: #E1F5EE;
+    --green-mid: #5DCAA5;
+    --text: #1a1a1a;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --bg: #f9fafb;
+    --white: #ffffff;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+  }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--green);
+    text-decoration: none;
+  }
+  .nav-logo .leaf { font-size: 22px; }
+  .nav-links { display: flex; gap: 8px; }
+  .btn-nav {
+    background: var(--green);
+    color: white;
+    border: none;
+    padding: 8px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-nav:hover { background: var(--green-dark); }
+  .btn-nav.outline {
+    background: transparent;
+    color: var(--green);
+    border: 1.5px solid var(--green);
+    margin-right: 4px;
+  }
+  .btn-nav.outline:hover { background: var(--green-light); }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #f0faf6 0%, #e1f5ee 60%, #d4f1e5 100%);
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: var(--green);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 1.25rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    font-weight: 700;
+    color: var(--text);
+    max-width: 680px;
+    margin: 0 auto 1rem;
+    line-height: 1.2;
+  }
+  .hero h1 span { color: var(--green); }
+  .hero p {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    max-width: 520px;
+    margin: 0 auto 2rem;
+  }
+  .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--green);
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn-primary:hover { background: var(--green-dark); transform: translateY(-1px); }
+  .btn-secondary {
+    background: white;
+    color: var(--green);
+    border: 1.5px solid var(--green);
+    padding: 12px 28px;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-secondary:hover { background: var(--green-light); }
+
+  /* STATS */
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    padding: 2rem;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-size: 1.75rem; font-weight: 700; color: var(--green); }
+  .stat-label { font-size: 13px; color: var(--text-muted); }
+
+  /* FILTERS */
+  .section { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .section-title { font-size: 1.5rem; font-weight: 700; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: white;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--green);
+    color: var(--green);
+    background: var(--green-light);
+  }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: box-shadow 0.2s, transform 0.2s;
+    cursor: pointer;
+  }
+  .card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.09); transform: translateY(-3px); }
+  .card-img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    background: var(--green-light);
+  }
+  .card-body { padding: 1rem; }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .card-name { font-weight: 600; font-size: 15px; line-height: 1.3; }
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .badge-swap { background: #E1F5EE; color: #0F6E56; }
+  .badge-rent { background: #FEF3C7; color: #92400E; }
+  .badge-donate { background: #EDE9FE; color: #5B21B6; }
+  .card-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.5; }
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    margin-top: 6px;
+  }
+  .card-location { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+  .card-price { font-size: 14px; font-weight: 700; color: var(--green); }
+  .card-cat {
+    font-size: 11px;
+    background: var(--bg);
+    color: var(--text-muted);
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  /* MODAL / FORMULARIO */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: var(--radius);
+    padding: 2rem;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  .modal-title { font-size: 1.2rem; font-weight: 700; }
+  .modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--text-muted);
+    line-height: 1;
+  }
+  .form-group { margin-bottom: 1rem; }
+  .form-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--text); }
+  .form-label .required { color: var(--green); }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+    background: white;
+    transition: border-color 0.15s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    outline: none;
+    border-color: var(--green);
+  }
+  .form-textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-submit {
+    width: 100%;
+    background: var(--green);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 0.5rem;
+  }
+  .form-submit:hover { background: var(--green-dark); }
+
+  /* CÓMO FUNCIONA */
+  .how-section {
+    background: var(--green-light);
+    padding: 3rem 1.5rem;
+  }
+  .how-inner { max-width: 900px; margin: 0 auto; }
+  .how-title { font-size: 1.5rem; font-weight: 700; text-align: center; margin-bottom: 2rem; }
+  .how-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+  }
+  .how-step {
+    background: white;
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    text-align: center;
+    border: 1px solid #c6ead9;
+  }
+  .how-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+  .how-step h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .how-step p { font-size: 13px; color: var(--text-muted); }
+
+  /* FOOTER */
+  footer {
+    background: #111827;
+    color: #9ca3af;
+    text-align: center;
+    padding: 2rem;
+    font-size: 13px;
+  }
+  footer span { color: var(--green-mid); font-weight: 600; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--green);
+    color: white;
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: all 0.3s;
+    z-index: 300;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* DETAIL MODAL */
+  .detail-img { width: 100%; height: 200px; display: flex; align-items: center; justify-content: center; font-size: 5rem; background: var(--green-light); border-radius: var(--radius-sm); margin-bottom: 1rem; }
+  .detail-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .detail-field { margin-bottom: 0.6rem; }
+  .detail-field-label { font-size: 12px; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+  .detail-field-value { font-size: 15px; color: var(--text); }
+  .btn-contact { width: 100%; background: var(--green); color: white; border: none; padding: 12px; border-radius: var(--radius-sm); font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 1rem; transition: background 0.2s; }
+  .btn-contact:hover { background: var(--green-dark); }
+
+  @media (max-width: 540px) {
+    .form-row { grid-template-columns: 1fr; }
+    .stats { gap: 1.5rem; }
+    nav { padding: 0 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <span class="leaf">🌿</span> EcoSwap
+  </a>
+  <div class="nav-links">
+    <button class="btn-nav outline" onclick="openModal('publish-modal')">+ Publicar objeto</button>
+    <button class="btn-nav" onclick="scrollTo({top:0,behavior:'smooth'})">Explorar</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">♻️ Economía circular</div>
+  <h1>Dale una <span>segunda vida</span> a lo que ya no usás</h1>
+  <p>Intercambiá, alquilá o doná objetos con tu comunidad. Menos basura, más conexión.</p>
+  <div class="hero-cta">
+    <button class="btn-primary" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Ver objetos disponibles</button>
+    <button class="btn-secondary" onclick="openModal('publish-modal')">Publicar un objeto</button>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat">
+    <div class="stat-num" id="stat-objects">8</div>
+    <div class="stat-label">Objetos disponibles</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">3</div>
+    <div class="stat-label">Categorías activas</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">4</div>
+    <div class="stat-label">Localidades</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">100%</div>
+    <div class="stat-label">Gratis registrarse</div>
+  </div>
+</div>
+
+<!-- CATÁLOGO -->
+<section class="section" id="catalog">
+  <div class="section-header">
+    <h2 class="section-title">Objetos disponibles</h2>
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterCards('todos', this)">Todos</button>
+      <button class="filter-btn" onclick="filterCards('intercambio', this)">Intercambio</button>
+      <button class="filter-btn" onclick="filterCards('alquiler', this)">Alquiler</button>
+      <button class="filter-btn" onclick="filterCards('donacion', this)">Donación</button>
+    </div>
+  </div>
+  <div class="cards-grid" id="cards-grid"></div>
+</section>
+
+<!-- CÓMO FUNCIONA -->
+<div class="how-section">
+  <div class="how-inner">
+    <h2 class="how-title">¿Cómo funciona EcoSwap?</h2>
+    <div class="how-steps">
+      <div class="how-step">
+        <div class="how-icon">📸</div>
+        <h3>Publicá tu objeto</h3>
+        <p>Cargá el objeto que no usás con fotos, descripción y elegí si querés intercambiarlo, alquilarlo o donarlo.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-icon">🔍</div>
+        <h3>Explorá el catálogo</h3>
+        <p>Buscá entre los objetos disponibles en tu zona y encontrá lo que necesitás sin tener que comprarlo nuevo.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-icon">🤝</div>
+        <h3>Conectá y acordá</h3>
+        <p>Contactá al dueño del objeto, acorden el intercambio o alquiler y coordiná la entrega de forma segura.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-icon">🌱</div>
+        <h3>Cuidá el planeta</h3>
+        <p>Cada objeto reutilizado es un paso menos hacia el descarte. Juntos construimos una comunidad más sustentable.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  Desarrollado con 🌿 para la materia <span>Algoritmos y Estructuras de Datos – ISI 2026</span><br>
+  EcoSwap · Plataforma de e-commerce sustentable
+</footer>
+
+<!-- MODAL: PUBLICAR -->
+<div class="modal-overlay" id="publish-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Publicar un objeto</span>
+      <button class="modal-close" onclick="closeModal('publish-modal')">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nombre del objeto <span class="required">*</span></label>
+      <input class="form-input" id="f-nombre" type="text" placeholder="Ej: Taladro inalámbrico Black&Decker">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Categoría <span class="required">*</span></label>
+        <select class="form-select" id="f-categoria">
+          <option value="">Elegir...</option>
+          <option>Herramientas</option>
+          <option>Libros</option>
+          <option>Electrodomésticos</option>
+          <option>Ropa</option>
+          <option>Muebles</option>
+          <option>Juguetes</option>
+          <option>Deportes</option>
+          <option>Electrónica</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Estado <span class="required">*</span></label>
+        <select class="form-select" id="f-estado">
+          <option value="">Elegir...</option>
+          <option>Excelente</option>
+          <option>Bueno</option>
+          <option>Regular</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Descripción</label>
+      <textarea class="form-textarea" id="f-desc" placeholder="Contá detalles del objeto, marca, modelo, uso..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Tipo de oferta <span class="required">*</span></label>
+        <select class="form-select" id="f-tipo" onchange="togglePrecio()">
+          <option value="">Elegir...</option>
+          <option value="intercambio">Intercambio</option>
+          <option value="alquiler">Alquiler</option>
+          <option value="donacion">Donación</option>
+        </select>
+      </div>
+      <div class="form-group" id="precio-group" style="display:none;">
+        <label class="form-label">Precio por día ($)</label>
+        <input class="form-input" id="f-precio" type="number" min="0" placeholder="Ej: 500">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Localidad <span class="required">*</span></label>
+      <input class="form-input" id="f-localidad" type="text" placeholder="Ej: Resistencia, Chaco">
+    </div>
+    <button class="form-submit" onclick="submitForm()">Publicar objeto 🌿</button>
+  </div>
+</div>
+
+<!-- MODAL: DETALLE -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="d-title">Detalle</span>
+      <button class="modal-close" onclick="closeModal('detail-modal')">×</button>
+    </div>
+    <div class="detail-img" id="d-img">📦</div>
+    <div class="detail-badges" id="d-badges"></div>
+    <div class="detail-field">
+      <div class="detail-field-label">Descripción</div>
+      <div class="detail-field-value" id="d-desc"></div>
+    </div>
+    <div class="form-row" style="margin-top:10px;">
+      <div class="detail-field">
+        <div class="detail-field-label">Estado</div>
+        <div class="detail-field-value" id="d-estado"></div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">Localidad</div>
+        <div class="detail-field-value" id="d-loc"></div>
+      </div>
+    </div>
+    <div class="detail-field" style="margin-top:10px;">
+      <div class="detail-field-label">ID del objeto</div>
+      <div class="detail-field-value" id="d-id" style="font-family: monospace; font-size:13px; color:#6b7280;"></div>
+    </div>
+    <button class="btn-contact" onclick="contactar()">Contactar al dueño ✉️</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  const EMOJIS = {
+    'Herramientas':'🔧','Libros':'📚','Electrodomésticos':'🔌','Ropa':'👕',
+    'Muebles':'🪑','Juguetes':'🧸','Deportes':'⚽','Electrónica':'💻','Otro':'📦'
+  };
+
+  let nextId = 9;
+  let activeFilter = 'todos';
+
+  const initialObjects = [
+    { id:1, nombre:'Taladro inalámbrico Black&Decker', categoria:'Herramientas', descripcion:'Taladro en excelente estado con dos baterías y estuche original. Poco uso.', estado:'Excelente', tipo:'intercambio', precio:0, localidad:'Resistencia', disponible:true },
+    { id:2, nombre:'Set de 20 libros de historia', categoria:'Libros', descripcion:'Colección enciclopédica Historia Universal completa. Ideal para estudiantes.', estado:'Bueno', tipo:'donacion', precio:0, localidad:'Sáenz Peña', disponible:true },
+    { id:3, nombre:'Bicicleta de montaña rodado 26', categoria:'Deportes', descripcion:'Bici en buen estado, recién afinada. Lista para usar. Ideal intercambio por electrónica.', estado:'Bueno', tipo:'intercambio', precio:0, localidad:'Barranqueras', disponible:true },
+    { id:4, nombre:'Heladera Whirlpool 300L', categoria:'Electrodomésticos', descripcion:'Funciona perfectamente. Entrego solo en zona. Precio de alquiler negociable.', estado:'Bueno', tipo:'alquiler', precio:800, localidad:'Resistencia', disponible:true },
+    { id:5, nombre:'Campera de invierno talle L', categoria:'Ropa', descripcion:'Campera polar impermeable. Solo usada una temporada. Perfecta para el frío chaqueño.', estado:'Excelente', tipo:'donacion', precio:0, localidad:'Fontana', disponible:true },
+    { id:6, nombre:'Laptop Dell Latitude i5', categoria:'Electrónica', descripcion:'Laptop funcional con Windows 11. Batería dura 3hs. Ideal para estudio.', estado:'Regular', tipo:'alquiler', precio:1500, localidad:'Sáenz Peña', disponible:true },
+    { id:7, nombre:'Mesa ratona de madera', categoria:'Muebles', descripcion:'Mesa ratona estilo rústico. En muy buen estado. La intercambio por herramientas o libros.', estado:'Bueno', tipo:'intercambio', precio:0, localidad:'Resistencia', disponible:true },
+    { id:8, nombre:'Kit de yoga completo', categoria:'Deportes', descripcion:'Mat antideslizante + 2 bloques + correa. Casi sin uso. Lo dono a quien lo aproveche.', estado:'Excelente', tipo:'donacion', precio:0, localidad:'Barranqueras', disponible:true },
+  ];
+
+  let objects = [...initialObjects];
+
+  function badgeClass(tipo) {
+    if (tipo === 'intercambio') return 'badge-swap';
+    if (tipo === 'alquiler') return 'badge-rent';
+    return 'badge-donate';
+  }
+  function badgeLabel(tipo) {
+    if (tipo === 'intercambio') return '🔄 Intercambio';
+    if (tipo === 'alquiler') return '💰 Alquiler';
+    return '🎁 Donación';
+  }
+  function priceLabel(obj) {
+    if (obj.tipo === 'alquiler') return `$${obj.precio}/día`;
+    if (obj.tipo === 'donacion') return 'Gratis';
+    return 'Intercambio';
+  }
+
+  function renderCards() {
+    const grid = document.getElementById('cards-grid');
+    const filtered = activeFilter === 'todos' ? objects : objects.filter(o => o.tipo === activeFilter);
+    grid.innerHTML = filtered.map(obj => `
+      <div class="card" onclick="openDetail(${obj.id})">
+        <div class="card-img">${EMOJIS[obj.categoria] || '📦'}</div>
+        <div class="card-body">
+          <div class="card-top">
+            <div class="card-name">${obj.nombre}</div>
+            <span class="badge ${badgeClass(obj.tipo)}">${badgeLabel(obj.tipo)}</span>
+          </div>
+          <div class="card-desc">${obj.descripcion.substring(0,90)}${obj.descripcion.length>90?'...':''}</div>
+          <div class="card-footer">
+            <span class="card-location">📍 ${obj.localidad}</span>
+            <span class="card-price">${priceLabel(obj)}</span>
+          </div>
+          <div style="margin-top:8px;"><span class="card-cat">${obj.categoria}</span> <span class="card-cat">Estado: ${obj.estado}</span></div>
+        </div>
+      </div>
+    `).join('');
+    document.getElementById('stat-objects').textContent = objects.filter(o=>o.disponible).length;
+  }
+
+  function filterCards(tipo, btn) {
+    activeFilter = tipo;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderCards();
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
+  });
+
+  function togglePrecio() {
+    const tipo = document.getElementById('f-tipo').value;
+    document.getElementById('precio-group').style.display = tipo === 'alquiler' ? 'block' : 'none';
+  }
+
+  function submitForm() {
+    const nombre = document.getElementById('f-nombre').value.trim();
+    const categoria = document.getElementById('f-categoria').value;
+    const estado = document.getElementById('f-estado').value;
+    const tipo = document.getElementById('f-tipo').value;
+    const localidad = document.getElementById('f-localidad').value.trim();
+    if (!nombre || !categoria || !estado || !tipo || !localidad) {
+      showToast('⚠️ Completá todos los campos obligatorios');
+      return;
+    }
+    const nuevo = {
+      id: nextId++,
+      nombre,
+      categoria,
+      descripcion: document.getElementById('f-desc').value || 'Sin descripción.',
+      estado,
+      tipo,
+      precio: parseFloat(document.getElementById('f-precio').value) || 0,
+      localidad,
+      disponible: true
+    };
+    objects.unshift(nuevo);
+    closeModal('publish-modal');
+    clearForm();
+    renderCards();
+    showToast('✅ ¡Objeto publicado con éxito!');
+  }
+
+  function clearForm() {
+    ['f-nombre','f-categoria','f-estado','f-tipo','f-precio','f-localidad','f-desc'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    document.getElementById('precio-group').style.display = 'none';
+  }
+
+  function openDetail(id) {
+    const obj = objects.find(o => o.id === id);
+    if (!obj) return;
+    document.getElementById('d-title').textContent = obj.nombre;
+    document.getElementById('d-img').textContent = EMOJIS[obj.categoria] || '📦';
+    document.getElementById('d-desc').textContent = obj.descripcion;
+    document.getElementById('d-estado').textContent = obj.estado;
+    document.getElementById('d-loc').textContent = '📍 ' + obj.localidad;
+    document.getElementById('d-id').textContent = `ID: OBJ-${String(obj.id).padStart(4,'0')}`;
+    document.getElementById('d-badges').innerHTML = `
+      <span class="badge ${badgeClass(obj.tipo)}">${badgeLabel(obj.tipo)}</span>
+      <span class="badge" style="background:#f3f4f6;color:#374151;">${obj.categoria}</span>
+      ${obj.tipo === 'alquiler' ? `<span class="badge" style="background:#e0f2fe;color:#075985;">$${obj.precio}/día</span>` : ''}
+    `;
+    openModal('detail-modal');
+  }
+
+  function contactar() {
+    closeModal('detail-modal');
+    showToast('✉️ Solicitud de contacto enviada al dueño');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  renderCards();
+</script>
+</body>
+</html>
